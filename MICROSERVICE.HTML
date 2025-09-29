@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RJCouriers - Microservice Client</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for aesthetic elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom font import for a modern feel (Inter is standard) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            /* Define brand colors */
+            --color-primary: #004d99; /* Deep Blue */
+            --color-secondary: #ff9900; /* Bright Orange */
+            --color-light: #f5f7fa; /* Off-White */
+            --color-dark: #1f2937; /* Dark Gray */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--color-dark);
+            background-color: var(--color-light);
+        }
+        
+        /* Apply custom colors to Tailwind utility classes */
+        .bg-primary { background-color: var(--color-primary); }
+        .text-primary { color: var(--color-primary); }
+        .bg-secondary { background-color: var(--color-secondary); }
+        .text-secondary { color: var(--color-secondary); }
+
+        /* Custom scroll behavior for smooth navigation */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="text-3xl font-extrabold text-primary flex items-center">
+                <span class="w-8 h-8 mr-2 rounded-full bg-secondary flex items-center justify-center">
+                    <i data-lucide="package" class="text-white w-5 h-5"></i>
+                </span>
+                RJCouriers
+            </a>
+            
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex space-x-8 font-medium">
+                <a href="#home" class="text-gray-600 hover:text-primary transition duration-300">Home</a>
+                <a href="#services" class="text-gray-600 hover:text-primary transition duration-300">Services</a>
+                <a href="#tracking" class="text-gray-600 hover:text-primary transition duration-300">Tracking</a>
+                <a href="#contact" class="text-gray-600 hover:text-primary transition duration-300">Contact</a>
+            </nav>
+
+            <!-- Mobile Menu Button (Toggle) -->
+            <button id="mobile-menu-button" class="md:hidden text-primary focus:outline-none">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white px-6 pb-4">
+            <nav class="flex flex-col space-y-3 font-medium">
+                <a href="#home" class="text-gray-600 hover:text-primary transition duration-300 py-1">Home</a>
+                <a href="#services" class="text-gray-600 hover:text-primary transition duration-300 py-1">Services</a>
+                <a href="#tracking" class="text-gray-600 hover:text-primary transition duration-300 py-1">Tracking</a>
+                <a href="#contact" class="text-gray-600 hover:text-primary transition duration-300 py-1">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="bg-primary text-white py-20 md:py-32">
+        <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div class="text-center md:text-left">
+                <h1 class="text-5xl md:text-6xl font-extrabold leading-tight mb-4">
+                    Delivering Your World, <span class="text-secondary">On Time.</span>
+                </h1>
+                <p class="text-xl opacity-90 mb-8 max-w-lg mx-auto md:mx-0">
+                    RJCouriers offers fast, secure, and reliable shipping solutions for businesses and individuals worldwide.
+                </p>
+                <a href="#services" class="inline-block bg-secondary hover:bg-opacity-90 text-primary font-bold py-3 px-8 rounded-full shadow-xl transition duration-300 transform hover:scale-105">
+                    View Our Services
+                </a>
+            </div>
+
+            <!-- Tracking Card -->
+            <div id="tracking" class="bg-white p-8 rounded-xl shadow-2xl">
+                <h2 class="text-2xl font-bold text-primary mb-6 flex items-center">
+                    <i data-lucide="map-pin" class="w-6 h-6 mr-2 text-secondary"></i>
+                    Track Your Package (Microservice Client)
+                </h2>
+                <!-- Note: The value is a mock ID to show how the system handles the tracking format -->
+                <form id="tracking-form" onsubmit="trackPackage(event)">
+                    <div class="mb-4">
+                        <label for="tracking-id" class="block text-sm font-medium text-gray-700 mb-2">Tracking ID (e.g., RJC123456789)</label>
+                        <input type="text" id="tracking-id" name="tracking-id" placeholder="Enter your tracking number" required 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-secondary focus:border-secondary transition duration-300 text-gray-800"
+                               value="RJC123456789">
+                    </div>
+                    <button type="submit" class="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-300 transform hover:shadow-lg">
+                        Track Now
+                    </button>
+                </form>
+                
+                <!-- Tracking Status Message Box -->
+                <div id="tracking-status" class="mt-6 p-4 rounded-lg bg-light hidden">
+                    <p id="status-message" class="text-sm font-medium text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <span class="text-secondary font-semibold uppercase tracking-widest">What We Offer</span>
+                <h2 class="text-4xl font-bold mt-2 text-primary">Our Core Delivery Services</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Service 1: Express Delivery -->
+                <div class="p-8 bg-light rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
+                    <i data-lucide="zap" class="w-10 h-10 text-secondary mb-4"></i>
+                    <h3 class="text-xl font-bold text-primary mb-3">RJ Express</h3>
+                    <p class="text-gray-600">Need it there fast? Our priority service ensures delivery within 24-48 hours across major hubs.</p>
+                </div>
+                
+                <!-- Service 2: Global Shipping -->
+                <div class="p-8 bg-light rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
+                    <i data-lucide="globe" class="w-10 h-10 text-secondary mb-4"></i>
+                    <h3 class="text-xl font-bold text-primary mb-3">Global Network</h3>
+                    <p class="text-gray-600">Ship to over 150 countries with our reliable and fully insured international shipping options.</p>
+                </div>
+
+                <!-- Service 3: Secure Handling -->
+                <div class="p-8 bg-light rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
+                    <i data-lucide="shield-check" class="w-10 h-10 text-secondary mb-4"></i>
+                    <h3 class="text-xl font-bold text-primary mb-3">Secure & Insured</h3>
+                    <p class="text-gray-600">Every package is handled with care and includes comprehensive insurance and real-time monitoring.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action / Quote Request -->
+    <section class="py-16 bg-primary text-white">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to Ship? Get a Free Quote!</h2>
+            <p class="text-xl opacity-90 mb-8 max-w-3xl mx-auto">
+                Tell us about your shipment, and we'll provide an instant, competitive quote with zero obligation.
+            </p>
+            <a href="#contact" class="inline-block bg-secondary hover:bg-opacity-90 text-primary font-bold py-3 px-10 rounded-full shadow-xl transition duration-300 transform hover:scale-105">
+                Calculate Shipping Costs
+            </a>
+        </div>
+    </section>
+
+    <!-- Contact & Footer -->
+    <footer id="contact" class="bg-gray-800 text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 border-b border-gray-700 pb-10">
+                <!-- Company Info -->
+                <div>
+                    <h4 class="text-xl font-bold mb-4 text-secondary">RJCouriers</h4>
+                    <p class="text-gray-400 text-sm">
+                        Reliable package delivery services, connecting you to the world, one shipment at a time.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition duration-200">Home</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition duration-200">Services</a></li>
+                        <li><a href="#tracking" class="text-gray-400 hover:text-white transition duration-200">Tracking</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition duration-200">Quote</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Get in Touch</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-center">
+                            <i data-lucide="phone" class="w-4 h-4 mr-2 text-secondary"></i> (555) 123-4567
+                        </li>
+                        <li class="flex items-center">
+                            <i data-lucide="mail" class="w-4 h-4 mr-2 text-secondary"></i> info@rjcouriers.com
+                        </li>
+                        <li class="flex items-start">
+                            <i data-lucide="map" class="w-4 h-4 mr-2 mt-1 text-secondary"></i> 100 Global Transit Way, Shipping City, 90210
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Social Media -->
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-200"><i data-lucide="facebook" class="w-6 h-6"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-200"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-200"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-sm text-gray-500 pt-8">
+                &copy; 2025 RJCouriers. All rights reserved. | Microservice Client by Gemini
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // --- Frontend Setup ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileMenuButton.querySelector('i');
+            icon.setAttribute('data-lucide', mobileMenu.classList.contains('hidden') ? 'menu' : 'x');
+            lucide.createIcons();
+        }
+
+        mobileMenuButton.addEventListener('click', toggleMobileMenu);
+
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) {
+                    toggleMobileMenu();
+                }
+            });
+        });
+
+        // --- Microservice Tracking Logic (Simulated API Call) ---
+        
+        // This is the hypothetical URL for the API Gateway as defined in the microservice design document.
+        const API_GATEWAY_URL = 'https://api.rjcouriers.com/api/v1/tracking/'; 
+
+        /**
+         * Helper function to simulate tracking statuses for mock data when the real API is down or for testing.
+         */
+        function getSimulatedStatus(trackingId) {
+            const lastDigit = parseInt(trackingId.slice(-1), 10);
+            if (isNaN(lastDigit)) return { status: 'Invalid Format', location: 'N/A', bgColor: 'bg-red-100', textColor: 'text-red-800' };
+            if (lastDigit < 4) return { status: 'Package picked up and is in transit.', location: 'Hub 42', bgColor: 'bg-blue-100', textColor: 'text-blue-800' };
+            if (lastDigit < 7) return { status: 'Out for delivery today. Estimated arrival: 2:00 PM - 4:00 PM.', location: 'Local Depot 1', bgColor: 'bg-green-100', textColor: 'text-green-800' };
+            return { status: 'Delivered successfully on 2025-09-28 at 11:30 AM.', location: 'Customer Location', bgColor: 'bg-teal-100', textColor: 'text-teal-800' };
+        }
+
+        /**
+         * Handles the tracking submission, designed to interface with the Tracking Microservice via the API Gateway.
+         */
+        async function trackPackage(event) {
+            event.preventDefault(); // Stop form submission
+            
+            const trackingIdInput = document.getElementById('tracking-id');
+            const statusBox = document.getElementById('tracking-status');
+            const statusMessage = document.getElementById('status-message');
+            const trackingId = trackingIdInput.value.trim().toUpperCase();
+
+            // Reset UI and show loading state
+            statusBox.className = 'mt-6 p-4 rounded-lg bg-yellow-100';
+            statusMessage.className = 'text-sm text-yellow-800 font-medium';
+            statusMessage.textContent = 'Tracking package... Contacting API Gateway...';
+            statusBox.classList.remove('hidden');
+
+            const endpoint = API_GATEWAY_URL + trackingId;
+            const MAX_RETRIES = 3;
+            let attempt = 0;
+            let data = null;
+            let error = null;
+
+            // Simple exponential backoff loop for API resilience
+            while (attempt < MAX_RETRIES) {
+                try {
+                    // Simulate the actual microservice call
+                    const response = await fetch(endpoint, {
+                        method: 'GET',
+                        // In a real application, headers might include authorization tokens
+                        // headers: { 'Authorization': 'Bearer <token>' } 
+                    });
+
+                    if (response.ok) {
+                        // In a real app, you would parse the JSON here: data = await response.json();
+                        // For this environment, we use mock data based on the ID's last digit
+                        const simulated = getSimulatedStatus(trackingId);
+                        
+                        data = {
+                            trackingId: trackingId,
+                            status: simulated.status,
+                            timestamp: new Date().toLocaleTimeString(),
+                            location: simulated.location,
+                            bgColor: simulated.bgColor,
+                            textColor: simulated.textColor
+                        };
+                        break; // Success, exit loop
+                    } else if (response.status === 404) {
+                         throw new Error("Tracking ID not found in the system.");
+                    } else {
+                        error = `Server error (${response.status}).`;
+                        throw new Error(error);
+                    }
+
+                } catch (e) {
+                    error = e.message;
+                    attempt++;
+                    if (attempt < MAX_RETRIES) {
+                        // Delay before retry (1s, 2s, 4s)
+                        await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
+                        statusMessage.textContent = `Tracking failed (Attempt ${attempt}/${MAX_RETRIES}). Retrying...`;
+                    } else {
+                        break; // Final failure, exit loop
+                    }
+                }
+            }
+            
+            // Update UI based on final result
+            if (data && data.status !== 'Invalid Format') {
+                statusBox.className = `mt-6 p-4 rounded-lg ${data.bgColor}`;
+                statusMessage.className = `text-sm ${data.textColor} font-medium`;
+                statusMessage.innerHTML = `
+                    <p class="font-bold text-lg mb-1">${data.status}</p>
+                    <p><strong>Tracking ID:</strong> ${data.trackingId}</p>
+                    <p><strong>Last Known Location:</strong> ${data.location}</p>
+                    <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                `;
+            } else {
+                // Display final error or invalid format message
+                const fallback = getSimulatedStatus(trackingId);
+                statusBox.className = `mt-6 p-4 rounded-lg ${fallback.bgColor}`;
+                statusMessage.className = `text-sm ${fallback.textColor} font-medium`;
+                statusMessage.textContent = `Tracking failed: ${error || 'Invalid ID format or system offline. Please try again.'}`;
+            }
+
+            statusBox.classList.remove('hidden');
+            statusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+    </script>
+</body>
+</html>
+    
